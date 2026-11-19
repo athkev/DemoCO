@@ -1,5 +1,22 @@
 # Progress log
 
+## 2026-11-19 - M1 Spike C: rendering and cost at scale
+**What changed:** on `feature/m1`, added `Source/DemoCo/Destruction/Spikes/SpikeCConsole.cpp` (throwaway console commands `Spike.Spawn/Hide/Churn/Proxies/Kick/Sample/Clear`) and added `RenderCore` and `RHI` to `DemoCo.Build.cs` for thread timings. Docs updated: `DECISIONS.md`, `PROJECT_STATE.md`, `NEXT_STEPS.md`. No config, plugin or asset changes. CVars were changed only inside one PIE session.
+
+**Why:** before writing the solver we needed to know whether about 100k pieces can be drawn and broken at an acceptable cost. Results (RX 6750 XT, R5 3600, PIE in editor, 10 s per run, single runs):
+- Empty level: 25.0 ms avg (game 11.9, GPU 10.4). 100k intact instances in 100 chunks: 25.9 ms (game 12.2, GPU 11.2), so holding 100k pieces costs about 1 ms.
+- Hiding 1000 instances per second, one 100k component: 131 ms. Same, 100 chunks of 1000: 45.5 ms. Still about 20 ms over intact; cause not proven (suspect `MarkRenderStateDirty` per chunk).
+- Lumen, SSR and virtual shadow maps off (CVars, session only): empty 19.7 ms (GPU 8.8), intact 21.3 ms, churn 41.6 ms. Saves about 5 ms frame and 1.6 ms GPU.
+- 50 and 200 awake simulating proxies added under 1 ms, but GPU time dominates the frame so this is only a hint.
+
+**Limits:** PIE ran several net drivers, so the empty-level game thread (about 12 ms) is mostly PIE overhead, not the template config. The `render` thread counter logged 0 and is unusable. Frame time is longer than both game and GPU time, so the limiting factor is unknown. Numbers are from your machine, not a minimum-spec PC.
+
+**New Unreal concepts:**
+- *Instanced static mesh (ISM) chunks:* one component draws many copies of a mesh; splitting into chunks means a change only refreshes one chunk's data.
+- *Render state dirty:* marking a component dirty makes the engine rebuild its render proxy, which is costly when done every frame.
+- *Console variables (CVars):* runtime switches such as `r.Shadow.Virtual.Enable`; set in the console they last only for that session and do not touch `.ini` files.
+- *Game, render and GPU time:* a frame is limited by the slowest of the three; logging each shows which one to optimise.
+
 ## 2026-11-18 - Fracture pattern revised: irregular cells, aim offset accepted
 **What changed:** docs only. `DECISIONS.md`, `ARCHITECTURE.md`, `DEV_WORKFLOW_MCP.md` (version 3, also fixed a stale section reference), `NEXT_STEPS.md`, `PROJECT_STATE.md`. No source, config or asset changes.
 

@@ -1,8 +1,18 @@
 # Next steps and session prompt
 
-Updated: 2026-11-18. Claude rewrites the "Next steps" section at the end of every session. `PROJECT_STATE.md` holds status; this file holds the plan and the prompt to paste.
+Updated: 2026-11-19. Claude rewrites the "Next steps" section at the end of every session. `PROJECT_STATE.md` holds status; this file holds the plan and the prompt to paste.
 
 ## Next steps
+
+### 0. Commit Spike C (you)
+On `feature/m1`. Review the diff first (`SpikeCConsole.cpp`, `DemoCo.Build.cs`, and the Docs):
+```
+git status
+git diff
+git add Source Docs
+git commit -m "M1 Spike C: instanced mesh and awake-group cost measurements, results in DECISIONS"
+```
+The design-review docs from M0 may be in the same diff; if you want them separate, commit `Docs` changes from before today first.
 
 ### 1. Commit the design-review docs (you)
 The docs changed on `feature/m0-setup` (DECISIONS, ARCHITECTURE, DEV_WORKFLOW_MCP, PROJECT_STATE, NEXT_STEPS, PROGRESS, SETUP_NOTES). M0 is done, so put this on its own branch; uncommitted changes carry over:
@@ -38,8 +48,8 @@ Order (the C++ goes last so the editor never loads a Blueprint with a missing pa
 
 ### 4. M1 Spikes
 Branches: `feature/m1-spike-a`, `-b`, `-c`, created by you. Claude proposes the plan for each (files, test, expected result) and waits for "go".
-- **Spike C first (rendering and cost):** record a baseline on a mid-range-style setup (Lumen, ray tracing, virtual shadow maps as they are now), then test about 100k pieces for intact buildings (instanced meshes with hidden instances versus swapped proxies) and the cost of awake groups. Config changes are proposed to you, not applied.
-- **Spike B (baker):** can Geometry Script or fracture/Dataflow be driven from editor code to bake an irregular-cell hierarchy (leaves about 1 m, adjacency stored, aim offset within about 0.5 m), and does it look like The Finals. Compare with the lattice fallback (1 m leaves, jagged cuts). May need enabling a plugin, which needs your approval.
+- **Spike C (rendering and cost): DONE 2026-11-19, provisional.** See `DECISIONS.md` Rendering section. Open follow-up inside the runtime work: cheap instance hiding (batch hides, no per-update dirty, 1-player PIE).
+- **Spike B (baker), next:** can Geometry Script or fracture/Dataflow be driven from editor code to bake an irregular-cell hierarchy (leaves about 1 m, adjacency stored, aim offset within about 0.5 m), and does it look like The Finals. Compare with the lattice fallback (1 m leaves, jagged cuts). May need enabling a plugin, which needs your approval.
 - **Spike A (runtime):** one wall, listen server plus 2 clients. Custom state and group replication is the baseline; compare Chaos Geometry Collection for one day. The removed script used Chaos field strain on a Geometry Collection and can be reread from git history.
 - Set budgets: pieces, awake groups, bytes per second.
 - Done when `DECISIONS.md` records the runtime, rendering representation and baker approach.

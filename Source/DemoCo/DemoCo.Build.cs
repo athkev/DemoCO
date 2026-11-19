@@ -13,6 +13,8 @@ public class DemoCo : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
+			"RenderCore",
+			"RHI",
 			"GeometryCollectionEngine",
 			"FieldSystemEngine",
 			"EnhancedInput",
