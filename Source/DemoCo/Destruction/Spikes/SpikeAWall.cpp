@@ -6,6 +6,7 @@
 #include "Engine/StaticMesh.h"
 #include "Net/UnrealNetwork.h"
 #include "DrawDebugHelpers.h"
+#include "Serialization/MemoryWriter.h"
 #include "UObject/ConstructorHelpers.h"
 #include "DemoCo.h"
 
@@ -13,6 +14,16 @@ namespace SA = Destruction::SpikeA;
 
 namespace
 {
+	// Spike A measurement: binary size of a net struct, without bunch or packet headers.
+	template <typename T>
+	int32 BinarySize(const T& Value)
+	{
+		TArray<uint8> Bytes;
+		FMemoryWriter Writer(Bytes);
+		T::StaticStruct()->SerializeBin(Writer, const_cast<T*>(&Value));
+		return Bytes.Num();
+	}
+
 	FSpikeABreakEventNet ToNet(const SA::FBreakEvent& E)
 	{
 		FSpikeABreakEventNet N;
@@ -130,7 +141,10 @@ void ASpikeAWall::HostHit(const FVector& LocalCenter, float Radius, float Damage
 	Multicast_Impact(GetActorTransform().TransformPosition(LocalCenter), Radius);
 	if (E.IsEmpty()) { return; }
 	Snapshot = SnapshotToNet(Model.Export()); // kept current for late joiners (initial-only, so not resent)
-	Multicast_Break(ToNet(E));
+	const FSpikeABreakEventNet Net = ToNet(E);
+	UE_LOG(LogDemoCo, Warning, TEXT("SpikeA BYTES seq=%u event=%d snapshot=%d (split=%d destroyed=%d cut=%d groups=%d groupNodes=%d)"),
+		Net.Seq, BinarySize(Net), BinarySize(Snapshot), Net.Split.Num(), Net.Destroyed.Num(), Net.Cut.Num(), Net.GroupIds.Num(), Net.GroupNodes.Num());
+	Multicast_Break(Net);
 	RefreshVisuals();
 }
 
