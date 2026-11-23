@@ -1,20 +1,22 @@
 # Next steps and session prompt
 
-Updated: 2026-11-19. Claude rewrites the "Next steps" section at the end of every session. `PROJECT_STATE.md` holds status; this file holds the plan and the prompt to paste.
+Updated: 2026-11-22. Claude rewrites the "Next steps" section at the end of every session. `PROJECT_STATE.md` holds status; this file holds the plan and the prompt to paste.
 
 ## Next steps
 
-### 0. Commit Spike C (you)
-On `feature/m1`. Review the diff first (`SpikeCConsole.cpp`, `DemoCo.Build.cs`, and the Docs):
-```
-git status
-git diff
-git add Source Docs
-git commit -m "M1 Spike C: instanced mesh and awake-group cost measurements, results in DECISIONS"
-```
-The design-review docs from M0 may be in the same diff; if you want them separate, commit `Docs` changes from before today first.
+### 0. Spike B: DONE 2026-11-22 (provisional)
+Tests pass, run report meets all criteria (see `DECISIONS.md` Baker result). Viewport camera was set on the two walls (irregular on top, lattice 4.5 m below, debug lines at x 0-10 m, z 10 m). Tell Claude if you accept the look or want the lattice. `DemoCo.SpikeB.Clear` removes the lines. Commit when ready (step 1).
 
-### 1. Commit the design-review docs (you)
+### 0b. Spike A: runtime (next, needs your "go")
+One wall, listen server plus 2 clients, custom state and group replication as baseline. Plan to be proposed at the start of the next session.
+
+### 1. Commit Spike B code
+```
+git add Source DemoCo.uproject Docs
+git commit -m "M1 Spike B: DemoCoEditor module, 2D irregular and lattice wall baker, tests"
+```
+
+### 2. Commit the design-review docs (you)
 The docs changed on `feature/m0-setup` (DECISIONS, ARCHITECTURE, DEV_WORKFLOW_MCP, PROJECT_STATE, NEXT_STEPS, PROGRESS, SETUP_NOTES). M0 is done, so put this on its own branch; uncommitted changes carry over:
 ```
 git switch -c docs/design-review

@@ -11,5 +11,6 @@ public class DemoCoEditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V7;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
 		ExtraModuleNames.Add("DemoCo");
+		ExtraModuleNames.Add("DemoCoEditor");
 	}
 }

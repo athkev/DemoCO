@@ -44,6 +44,13 @@ Approved decisions plus a dated log. Edit here to change a default. This file is
 - **Provisional budgets (to be confirmed on a weaker machine):** up to 100k intact pieces per level in chunks of about 1000 instances; awake group cap and bytes per second still to be set in Spike A and M5.
 - Lighting: the template config still has Lumen, hardware ray tracing, Substrate and virtual shadow maps. Spike C records a baseline, then config changes are proposed to you (config changes need approval). Goal: dynamic lighting without Lumen by default unless the baseline says otherwise.
 
+### Baker result (Spike B, 2026-11-22, provisional until you accept the look)
+- 2D wall baker (10 x 3 m) in `Source/DemoCoEditor/Spikes/`. Tests `DemoCo.Destruction.SpikeB.Irregular` and `.Lattice` pass; `DemoCo.SpikeB.Run` report in `Saved/SpikeB/report.txt`.
+- Irregular (seed 1): 28 leaves, size min/mean/max 0.76/1.03/1.26 m, 100% in 0.7-1.4 m, bake 0.2 ms. 20-seed sweep: invariants 20/20, in-range min 97% / mean 100%, worst leaf 0.72 m, max bake 0.2 ms. Pass criteria met.
+- Lattice (fallback): 30 leaves, 0.91-1.09 m, 100% in range, jagged 0.15 m vertex jitter.
+- Aim offset (aim point to leaf centre) p50/p95/max: irregular 0.42/0.73/1.11 m, lattice 0.40/0.61/0.77 m. The 0.5 m cap cannot hold for a random aim point with any ~1 m cell; p50 is already about 0.4. Treat the cap as a median target, not a hard limit.
+- Verdict: irregular cells are viable and bakeable; proposed as the default, lattice stays the fallback. Pending your look at the two walls drawn in the editor (camera set on them). Still 2D only; a 3D/real-mesh bake is M2 (thin baker).
+
 ### Props, players, vehicles
 - **Props:** separate actors with health and per-prop strength. Destroyed state is one replicated flag plus local particles. Carriable. Valuables are props with an objective tag.
 - **Players:** debris deals momentum damage. Overlapping debris lifts the player to the nearest free spot on top plus damage; no trapping. Auto-step about 0.5 m, vault up to about 1.2 m (tunable). Falling groups damage other structures. The existing vault code in `DemoCoCharacter` is a prototype only and is redone in M3 so it works with client prediction.
@@ -60,6 +67,7 @@ Approved decisions plus a dated log. Edit here to change a default. This file is
 - **Process:** Git with LFS and feature branches (LFS configured, see `SETUP_NOTES.md`); approval rules in section 10 of the workflow doc; docs as Markdown in `/Docs`; `CLAUDE.md` is read every session.
 
 ## Change log
+- 2026-11-22: Spike B run: irregular baker passes all criteria; verdict proposed (irregular default, lattice fallback), pending look. See Baker result.
 - 2026-11-18: Initial decisions recorded. Appendix B defaults confirmed.
 - 2026-11-18: Fracture pattern revised: irregular baked cells with nominal 1 m leaves and a tolerated aim offset replace the strict 1 m lattice; lattice kept as the Spike B fallback. Replication, hash and group rules unchanged (they use node IDs and cut edges).
 - 2026-11-18: Design review applied. Added lattice and remainder rule, pattern, hit routing, replication state model, group-as-unit and settle rules, rendering intent, sag planned after M5, standing riders, module simplification, deferred toolset, Spike C, thin baker in M2, Steam test in M4. Prototype vault code recorded as a prototype.

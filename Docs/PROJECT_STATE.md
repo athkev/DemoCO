@@ -2,10 +2,10 @@
 
 Read this first in every session. Claude updates it at the end of every session.
 
-- Updated: 2026-11-19
-- Milestone: M1 Spikes. Spike C done (provisional, see `DECISIONS.md`); next is Spike B, then Spike A
+- Updated: 2026-11-22
+- Milestone: M1 Spikes. Spike C done (provisional). Spike B done (provisional, awaiting your look at the walls; see `DECISIONS.md` Baker result). Next: Spike A
 - Last good commit: see `git log` on `main` (not tracked here)
-- Branch: `feature/m1` (one commit per spike). Design-review docs from M0 may still be uncommitted; see `NEXT_STEPS.md`
+- Branch: `feature/m1-spike-b`. New uncommitted files: `Source/DemoCoEditor/`, edits to `DemoCo.uproject` and `DemoCoEditor.Target.cs`
 
 ## How to run
 Open `DemoCo.uproject` in Unreal Engine 5.8.3 (Launcher build). The MCP server listens on port 8000 (see `SETUP_NOTES.md`). Paste the prompt from `NEXT_STEPS.md` into Claude Desktop.
@@ -16,10 +16,11 @@ Open `DemoCo.uproject` in Unreal Engine 5.8.3 (Launcher build). The MCP server l
 - Docs skeleton in `Docs/` (README, DECISIONS, ARCHITECTURE, SETUP_NOTES, PROGRESS, NEXT_STEPS)
 - Day-0 items 1 to 6 and 8 pass; item 7 fallback by design. Details in `SETUP_NOTES.md`
 - Git LFS installed and `.gitattributes` added by you
+- Spike B (2026-11-22): built, tests pass, `DemoCo.SpikeB.Run` met all criteria (100% leaves in range, 20/20 seeds). Irregular cells proposed as default. Details in `DECISIONS.md`
 - Spike C (2026-11-19): `Source/DemoCo/Destruction/Spikes/SpikeCConsole.cpp` measures instanced-mesh and awake-proxy cost. Holding 100k intact instances is cheap (about 1 ms); sustained hiding is not (about 20 ms over intact at 1000/s, chunked). Details in `DECISIONS.md` and `PROGRESS.md`
 
 ## Next
-See `NEXT_STEPS.md`. In short: commit Spike C, then Spike B (baker), then Spike A (runtime). The old-test-actor cleanup and the LFS check are still open.
+See `NEXT_STEPS.md`. In short: commit Spike B (and Spike C if not yet), then Spike A (runtime). The old-test-actor cleanup and the LFS check are still open.
 
 ## Broken or blocked
 - Nothing blocking.

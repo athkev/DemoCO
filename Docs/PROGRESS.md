@@ -1,5 +1,25 @@
 # Progress log
 
+## 2026-11-22 - M1 Spike B (session 2): built, tests pass, run meets criteria
+**What changed:** no source changes. Ran `DemoCo.Destruction.SpikeB.Irregular` and `.Lattice` through `AutomationTestToolset` (both pass), ran `DemoCo.SpikeB.Run 1` by typing it into the editor's console box through `SlateInspectorToolset`, read `Saved/SpikeB/report.txt`, set the viewport camera on the two walls. Docs updated: `DECISIONS.md` (Baker result), `PROJECT_STATE.md`, `NEXT_STEPS.md`.
+
+**Why:** Spike B decides irregular cells versus the lattice. Irregular: 28 leaves, 0.76 to 1.26 m, 100% in range, 20/20 seeds pass invariants, bake 0.2 ms. Lattice is similar and tighter. Aim offset p50 is about 0.4 m for both and p95 0.6 to 0.7 m, so the 0.5 m cap cannot be a hard limit with 1 m cells. Verdict proposed: irregular default, lattice fallback, pending your look. Skipped as requested: budgets, stat checks, optimisation.
+
+**New Unreal concepts:**
+- *Driving console commands over MCP:* no direct console tool exists in the toolsets, so the Slate toolset types into the Output Log's Cmd box.
+- *Viewport capture size:* `CaptureViewport` returned over 1 MB and was rejected; the camera is set instead and you look at it.
+
+## 2026-11-19 - M1 Spike B (session 1): baker code written, awaiting first build
+**What changed:** on `feature/m1-spike-b`, added the editor-only module `DemoCoEditor` (`Source/DemoCoEditor/`: `DemoCoEditor.Build.cs`, `DemoCoEditor.cpp`, `Spikes/SpikeBBaker.h/.cpp`, `SpikeBConsole.cpp`, `SpikeBTests.cpp`), registered it in `DemoCo.uproject` (type Editor) and `DemoCoEditor.Target.cs` (you approved both). Nothing built or run yet.
+
+**Why:** a probe showed Dataflow can be driven through MCP (Voronoi, cutters, proximity nodes exist) but leaf sizes, adjacency and aim offset cannot be measured from it without more C++. You chose a custom baker. It is pure 2D C++ (no UObject): Voronoi cells clipped inside parent cells per level (nominal 8/4/2/1 m), jittered seeds with 2 Lloyd passes, adjacency from shared edge length, plus the lattice fallback (1 m, vertices jittered 0.15 m). `DemoCo.SpikeB.Run [Seed [X Y Z]]` logs metrics (also `Saved/SpikeB/report.txt`) and draws both walls with debug lines. Automation tests `DemoCo.Destruction.SpikeB.Irregular` and `.Lattice` check area sum, convexity, containment, adjacency symmetry and connectivity over 20 seeds.
+
+**New Unreal concepts:**
+- *Editor module:* a module of type `Editor` is only compiled and loaded in editor builds, so editor-only code (baker, validation) stays out of the shipped game.
+- *Module registration:* a new module needs an entry in `.uproject` plus `ExtraModuleNames` in the target; it is not a Live Coding change.
+- *Console commands:* `FAutoConsoleCommand` registers a command when the module's DLL loads.
+- *Persistent debug lines:* `DrawDebugLine` with `bPersistentLines = true` stays until `FlushPersistentDebugLines`.
+
 ## 2026-11-19 - M1 Spike C: rendering and cost at scale
 **What changed:** on `feature/m1`, added `Source/DemoCo/Destruction/Spikes/SpikeCConsole.cpp` (throwaway console commands `Spike.Spawn/Hide/Churn/Proxies/Kick/Sample/Clear`) and added `RenderCore` and `RHI` to `DemoCo.Build.cs` for thread timings. Docs updated: `DECISIONS.md`, `PROJECT_STATE.md`, `NEXT_STEPS.md`. No config, plugin or asset changes. CVars were changed only inside one PIE session.
 
