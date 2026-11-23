@@ -7,14 +7,15 @@ Updated: 2026-11-22. Claude rewrites the "Next steps" section at the end of ever
 ### 0. Spike B: DONE 2026-11-22 (provisional)
 Tests pass, run report meets all criteria (see `DECISIONS.md` Baker result). Viewport camera was set on the two walls (irregular on top, lattice 4.5 m below, debug lines at x 0-10 m, z 10 m). Tell Claude if you accept the look or want the lattice. `DemoCo.SpikeB.Clear` removes the lines. Commit when ready (step 1).
 
-### 0b. Spike A: runtime (next, needs your "go")
-One wall, listen server plus 2 clients, custom state and group replication as baseline. Plan to be proposed at the start of the next session.
+### 0b. Spike A: runtime (in progress, sync part passes 2026-11-23)
+S1 to S4 pass with a listen server and 2 clients (identical hash and seq everywhere, late joiner matches). Not done yet, each needs your "go" for the plan: network emulation (good, average, bad profiles), bytes per second per scenario, awake-group settle and shaking checks, and the one-day Chaos Geometry Collection comparison (divergence and bandwidth). Committing Spike A code first is advised (step 1).
 
-### 1. Commit Spike B code
+### 1. Commit Spike A and B code
 ```
 git add Source DemoCo.uproject Docs
-git commit -m "M1 Spike B: DemoCoEditor module, 2D irregular and lattice wall baker, tests"
+git commit -m "M1 Spike A: replicated wall, hash dump, S1-S4 sync scenarios; Spike B: baker"
 ```
+If Spike A is on its own branch, commit there and Spike B separately.
 
 ### 2. Commit the design-review docs (you)
 The docs changed on `feature/m0-setup` (DECISIONS, ARCHITECTURE, DEV_WORKFLOW_MCP, PROJECT_STATE, NEXT_STEPS, PROGRESS, SETUP_NOTES). M0 is done, so put this on its own branch; uncommitted changes carry over:

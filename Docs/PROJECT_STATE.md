@@ -2,8 +2,8 @@
 
 Read this first in every session. Claude updates it at the end of every session.
 
-- Updated: 2026-11-22
-- Milestone: M1 Spikes. Spike C done (provisional). Spike B done (provisional, awaiting your look at the walls; see `DECISIONS.md` Baker result). Next: Spike A
+- Updated: 2026-11-23
+- Milestone: M1 Spikes. Spike C done (provisional). Spike B done (provisional, awaiting your look at the walls; see `DECISIONS.md` Baker result). Spike A: sync scenarios S1 to S4 pass (listen server, 2 clients, late joiner). Still open: Chaos comparison, bandwidth and bad-network runs, awake-group settle checks
 - Last good commit: see `git log` on `main` (not tracked here)
 - Branch: `feature/m1-spike-b`. New uncommitted files: `Source/DemoCoEditor/`, edits to `DemoCo.uproject` and `DemoCoEditor.Target.cs`
 
@@ -19,8 +19,10 @@ Open `DemoCo.uproject` in Unreal Engine 5.8.3 (Launcher build). The MCP server l
 - Spike B (2026-11-22): built, tests pass, `DemoCo.SpikeB.Run` met all criteria (100% leaves in range, 20/20 seeds). Irregular cells proposed as default. Details in `DECISIONS.md`
 - Spike C (2026-11-19): `Source/DemoCo/Destruction/Spikes/SpikeCConsole.cpp` measures instanced-mesh and awake-proxy cost. Holding 100k intact instances is cheap (about 1 ms); sustained hiding is not (about 20 ms over intact at 1000/s, chunked). Details in `DECISIONS.md` and `PROGRESS.md`
 
+- Spike A (2026-11-23): `Source/DemoCo/Destruction/Spikes/SpikeA*.cpp/.h` (wall actor, console commands, layout test). In PIE with a listen server and 2 clients, scenarios S1, S2, S3 give identical hash and seq on host and clients (S1 `cf48e94d`, S2 `bb5b29ae`, S3 `739fb1bb` with 1 detached group). S1 also equals the standalone hash, so the solver is deterministic. A client added after S3 reported the same hash, seq 6 and 1 group (S4 pass)
+
 ## Next
-See `NEXT_STEPS.md`. In short: commit Spike B (and Spike C if not yet), then Spike A (runtime). The old-test-actor cleanup and the LFS check are still open.
+See `NEXT_STEPS.md`. In short: commit Spike A (and Spike B and C if not yet), then finish Spike A: bandwidth, network emulation, settle checks, Chaos comparison. The old-test-actor cleanup and the LFS check are still open.
 
 ## Broken or blocked
 - Nothing blocking.

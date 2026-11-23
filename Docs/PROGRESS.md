@@ -1,5 +1,16 @@
 # Progress log
 
+## 2026-11-23 - M1 Spike A: sync scenarios S1 to S4 pass
+**What changed:** no source, config or asset changes. Started PIE (listen server, 3 players, set by you in Play settings), spawned the Spike A wall with `DemoCo.SpikeA.Spawn`, ran `DemoCo.SpikeA.Scenario S1/S2/S3` and `Destruction.DumpHash` by typing into the Output Log Cmd box through `SlateInspectorToolset`, then you added a late client for S4. Docs updated: `PROJECT_STATE.md`, `NEXT_STEPS.md`.
+
+**Why:** Spike A asks whether custom node state plus group replication stays identical across host and clients. Results: S1 `cf48e94d` (seq 1, 0 groups), S2 `bb5b29ae` (seq 1, 0 groups), S3 `739fb1bb` (seq 6, 1 group): host and both clients matched each time, dumped about 1 s after the hits. S1 equals the earlier standalone hash, so the solver is deterministic. The late client (4 worlds in total) reported `739fb1bb`, seq 6, 1 group, so the late-join snapshot works for this case.
+
+**Limits:** one run each, loopback with no network emulation, a single wall, a single detached group. Bytes per second, settle and shaking behaviour, bad-network profiles and the Chaos comparison are not measured yet. The `Add Client` toolbar button did not respond to a simulated click, so you pressed it. After a new client window opens, the Cmd box needs the editor window brought to the front (`Windows select`) before `Type` works.
+
+**New Unreal concepts:**
+- *Late join:* a client that connects after state has changed receives the current replicated state when the actor is first replicated to it, instead of replaying events.
+- *Hash comparison across PIE worlds:* every PIE client is its own world in one process, so one console command can read all of them and compare.
+
 ## 2026-11-22 - M1 Spike B (session 2): built, tests pass, run meets criteria
 **What changed:** no source changes. Ran `DemoCo.Destruction.SpikeB.Irregular` and `.Lattice` through `AutomationTestToolset` (both pass), ran `DemoCo.SpikeB.Run 1` by typing it into the editor's console box through `SlateInspectorToolset`, read `Saved/SpikeB/report.txt`, set the viewport camera on the two walls. Docs updated: `DECISIONS.md` (Baker result), `PROJECT_STATE.md`, `NEXT_STEPS.md`.
 
