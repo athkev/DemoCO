@@ -7,6 +7,8 @@
 #include "Net/UnrealNetwork.h"
 #include "DrawDebugHelpers.h"
 #include "Serialization/MemoryWriter.h"
+#include "Kismet/GameplayStatics.h"
+#include "Destruction/Spikes/SpikeAGroup.h"
 #include "UObject/ConstructorHelpers.h"
 #include "DemoCo.h"
 
@@ -145,7 +147,23 @@ void ASpikeAWall::HostHit(const FVector& LocalCenter, float Radius, float Damage
 	UE_LOG(LogDemoCo, Warning, TEXT("SpikeA BYTES seq=%u event=%d snapshot=%d (split=%d destroyed=%d cut=%d groups=%d groupNodes=%d)"),
 		Net.Seq, BinarySize(Net), BinarySize(Snapshot), Net.Split.Num(), Net.Destroyed.Num(), Net.Cut.Num(), Net.GroupIds.Num(), Net.GroupNodes.Num());
 	Multicast_Break(Net);
+	for (const SA::FGroupEvent& G : E.NewGroups) { SpawnGroupActor(G); }
 	RefreshVisuals();
+}
+
+// Host only. One box per group, sized to the union of its pieces, simulated by physics.
+void ASpikeAWall::SpawnGroupActor(const SA::FGroupEvent& G)
+{
+	FBox Bounds(ForceInit);
+	for (const int32 Id : G.Nodes) { Bounds += Model.Nodes[Id].Bounds; }
+	if (!Bounds.IsValid) { return; }
+	const FTransform Xf(GetActorQuat(), GetActorTransform().TransformPosition(Bounds.GetCenter()));
+	ASpikeAGroup* Group = GetWorld()->SpawnActorDeferred<ASpikeAGroup>(ASpikeAGroup::StaticClass(), Xf);
+	if (!Group) { return; }
+	Group->GroupId = G.GroupId;
+	Group->Extent = Bounds.GetSize();
+	UGameplayStatics::FinishSpawningActor(Group, Xf);
+	UE_LOG(LogDemoCo, Warning, TEXT("SpikeA GROUP %d spawned: %d pieces, size %s"), G.GroupId, G.Nodes.Num(), *Bounds.GetSize().ToString());
 }
 
 void ASpikeAWall::Multicast_Break_Implementation(const FSpikeABreakEventNet& Event)

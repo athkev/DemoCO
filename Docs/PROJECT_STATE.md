@@ -3,9 +3,9 @@
 Read this first in every session. Claude updates it at the end of every session.
 
 - Updated: 2026-11-23
-- Milestone: M1 Spikes. Spike C done (provisional). Spike B done (provisional, awaiting your look at the walls; see `DECISIONS.md` Baker result). Spike A: sync scenarios S1 to S4 pass (listen server, 2 clients, late joiner). Still open: group simulation and replication, settle checks, Chaos comparison. Event bytes measured (32 to 88 bytes per event, snapshot 178 bytes at 10 m)
+- Milestone: M1 Spikes. Spike C done (provisional). Spike B done (provisional, awaiting your look at the walls; see `DECISIONS.md` Baker result). Spike A: sync scenarios S1 to S4 pass (listen server, 2 clients, late joiner). Still open: shaking, many groups, network emulation, Chaos comparison, Spike A decision. Group boxes built and tested (host-client distance 0.6 cm settled, about 15 bytes per update, none after sleep, late joiner matches). Event bytes measured (32 to 88 bytes per event, snapshot 178 bytes at 10 m)
 - Last good commit: see `git log` on `main` (not tracked here)
-- Branch: `feature/m1-spike-a`. Uncommitted: Spike A byte counter in `SpikeAWall.cpp`, docs. Spike B files (`Source/DemoCoEditor/`, `DemoCo.uproject`, `DemoCoEditor.Target.cs`) may also be uncommitted
+- Branch: `feature/m1-spike-a`. Uncommitted: Spike A byte counter in `SpikeAWall.cpp`, group box code (`SpikeAGroup.*`, edits to `SpikeAWall.*` and `SpikeAConsole.cpp`; built and tested 2026-11-23), docs. Spike B files (`Source/DemoCoEditor/`, `DemoCo.uproject`, `DemoCoEditor.Target.cs`) may also be uncommitted
 
 ## How to run
 Open `DemoCo.uproject` in Unreal Engine 5.8.3 (Launcher build). The MCP server listens on port 8000 (see `SETUP_NOTES.md`). Paste the prompt from `NEXT_STEPS.md` into Claude Desktop.

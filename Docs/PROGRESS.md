@@ -1,5 +1,21 @@
 # Progress log
 
+## 2026-11-23 (later) - M1 Spike A: group boxes replicate and settle
+**What changed:** new `SpikeAGroup` actor (one physics box per detached group, host simulates, engine movement replication, clients count updates and serialized bits), `SpikeAWall::SpawnGroupActor` called from `HostHit`, `DemoCo.SpikeA.Groups` console command, `Clear` removes groups. Rebuilt by you (new `UCLASS`), no compile errors.
+
+**Why and results** (listen server, 3 players, S3 on the 1000 cm wall, one run): S3 forms one group of 2 pieces, box 250 x 30 x 150 cm.
+- Host and both clients had the box 0.9 cm apart at 1.6 s while it was still moving, and 0.6 cm apart after it settled.
+- Host body went to sleep 2.73 s after spawn. Client update counts stayed at 47 between 7.8 s and 9.4 s, so replication stops once settled.
+- Each movement update was 117 to 122 bits (about 15 bytes). One group's whole fall cost about 47 updates, about 700 bytes per client.
+- A client added at 139 s received the box with one update (92 bits) and sat within 0.1 cm of the host.
+
+**Limits:** one group, one run, loopback only, engine default physics replication with `NetUpdateFrequency` 30 (not tuned). Clients also simulate the body locally and get corrected, so the small distance partly reflects that. Not tested: late join mid-fall (fall is about 0.5 s), shaking (hitting a settled group), many groups at once, network emulation, the cut-edge group scenario, the Chaos Geometry Collection comparison. The group box does not collide with the wall's remaining pieces.
+
+**New Unreal concepts:**
+- *Replicated movement:* an actor with `SetReplicateMovement(true)` and a simulating root sends a quantized position, rotation and velocity; the engine stops sending when nothing changes.
+- *Physics sleep:* a rigid body that stops moving is put to sleep by the physics engine and costs nothing until something wakes it.
+- *Deferred spawn:* `SpawnActorDeferred` lets you set replicated properties before `BeginPlay`, so clients receive them in the first bunch.
+
 ## 2026-11-23 - M1 Spike A: sync scenarios S1 to S4 pass
 **What changed:** no source, config or asset changes. Started PIE (listen server, 3 players, set by you in Play settings), spawned the Spike A wall with `DemoCo.SpikeA.Spawn`, ran `DemoCo.SpikeA.Scenario S1/S2/S3` and `Destruction.DumpHash` by typing into the Output Log Cmd box through `SlateInspectorToolset`, then you added a late client for S4. Docs updated: `PROJECT_STATE.md`, `NEXT_STEPS.md`.
 

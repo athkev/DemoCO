@@ -4,6 +4,7 @@
 // DemoCo.SpikeA.Hit x y z [radius] [damage] hit in wall-local cm (host only)
 // DemoCo.SpikeA.Scenario S1|S2|S3           scripted hits in wall-local cm on a 1000 cm wall, then a hash dump
 // DemoCo.SpikeA.Clear                       destroy walls (host only)
+// DemoCo.SpikeA.Groups                      group boxes in every PIE world: position, awake, movement updates; max host/client distance
 
 #include "CoreMinimal.h"
 #include "EngineUtils.h"
@@ -14,6 +15,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Destruction/Spikes/SpikeAWall.h"
+#include "Destruction/Spikes/SpikeAGroup.h"
 #include "DemoCo.h"
 
 namespace SpikeAConsole
@@ -68,7 +70,36 @@ namespace SpikeAConsole
 		if (UWorld* W = GetHostWorld())
 		{
 			for (TActorIterator<ASpikeAWall> It(W); It; ++It) { It->Destroy(); }
+			for (TActorIterator<ASpikeAGroup> It(W); It; ++It) { It->Destroy(); }
 		}
+	}
+
+	void Groups()
+	{
+		if (!GEngine) { return; }
+		struct FRow { bool bHost; int32 Id; FVector Loc; bool bAwake; int32 Updates; int64 Bits; double Age; };
+		TArray<FRow> Rows;
+		for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+		{
+			UWorld* W = Ctx.World();
+			if (!W || (Ctx.WorldType != EWorldType::PIE && Ctx.WorldType != EWorldType::Game)) { continue; }
+			for (TActorIterator<ASpikeAGroup> It(W); It; ++It)
+			{
+				const FRow R{ W->GetNetMode() != NM_Client, It->GroupId, It->GetActorLocation(), It->IsAwake(), It->GetUpdateCount(), It->GetUpdateBits(), W->GetTimeSeconds() - It->GetSpawnTime() };
+				Rows.Add(R);
+				UE_LOG(LogDemoCo, Warning, TEXT("SpikeA GROUPS [%s] id=%d loc=%s awake=%d updates=%d bitsPerUpdate=%.0f age=%.1fs"),
+					R.bHost ? TEXT("Host") : TEXT("Client"), R.Id, *R.Loc.ToString(), R.bAwake ? 1 : 0, R.Updates, R.Updates ? double(R.Bits) / R.Updates : 0.0, R.Age);
+			}
+		}
+		int32 HostCount = 0, ClientCount = 0, HostAwake = 0;
+		double MaxDelta = 0.0;
+		for (const FRow& R : Rows)
+		{
+			if (R.bHost) { ++HostCount; HostAwake += R.bAwake ? 1 : 0; continue; }
+			++ClientCount;
+			for (const FRow& H : Rows) { if (H.bHost && H.Id == R.Id) { MaxDelta = FMath::Max(MaxDelta, FVector::Dist(H.Loc, R.Loc)); } }
+		}
+		UE_LOG(LogDemoCo, Warning, TEXT("SpikeA GROUPS RESULT: host groups=%d (awake %d), client rows=%d, max host-client distance=%.1f cm"), HostCount, HostAwake, ClientCount, MaxDelta);
 	}
 
 	void Spawn(const TArray<FString>& Args)
@@ -148,5 +179,6 @@ namespace SpikeAConsole
 		}),
 		Make(TEXT("DemoCo.SpikeA.Scenario"), TEXT("S1|S2|S3 scripted hits on a 1000 cm wall"), [](const TArray<FString>& A) { Scenario(A.Num() ? A[0] : TEXT("")); }),
 		Make(TEXT("DemoCo.SpikeA.Clear"), TEXT("destroy walls (host only)"), [](const TArray<FString>&) { Clear(); }),
+		Make(TEXT("DemoCo.SpikeA.Groups"), TEXT("group boxes in every PIE world"), [](const TArray<FString>&) { Groups(); }),
 	};
 }

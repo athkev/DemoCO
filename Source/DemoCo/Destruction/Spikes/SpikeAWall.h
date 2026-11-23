@@ -76,6 +76,7 @@ private:
 	void OnBreakReceived(const FSpikeABreakEventNet& Net);
 	void DrainPending();
 	void RefreshVisuals();
+	void SpawnGroupActor(const Destruction::SpikeA::FGroupEvent& G);
 
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> Leaves;
