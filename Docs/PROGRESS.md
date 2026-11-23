@@ -1,5 +1,12 @@
 # Progress log
 
+## 2026-11-23 (evening) - M1 Spike A: three groups, settle
+**What changed:** no source changes. S3 plus four hits typed with `DemoCo.SpikeA.Hit` (bottom cells at x 62.5, 187.5, 812.5, 937.5, radius 50, damage 10000) made two more groups, so 3 groups in total (ids 0 to 2). The hits were typed one after another, so the groups fell about 1.5 to 3 s apart, not together.
+
+**Results** (listen server, 3 players, one run): all 3 host bodies went to sleep (2.84 s, 3.82 s, 4.60 s after spawn). Client update counts were 46, 63 and 81 and did not change between two later dumps, so nothing replicates once settled and no group keeps another awake. Host to client distance 1.1 cm at the end (1.3 cm while one was still moving). Updates were 104 to 114 bits each, so about 190 updates, about 2.6 KB per client, for the three falls. The two new groups landed lying flat about 3.7 m to each side of the wall (a box 30 cm thick tips over).
+
+**Limits:** not simultaneous, so no contact between falling groups, which is where shaking is most likely. Detached groups cannot be hit in the spike, so waking a settled group is untested. Loopback only, one run, no network emulation.
+
 ## 2026-11-23 (later) - M1 Spike A: group boxes replicate and settle
 **What changed:** new `SpikeAGroup` actor (one physics box per detached group, host simulates, engine movement replication, clients count updates and serialized bits), `SpikeAWall::SpawnGroupActor` called from `HostHit`, `DemoCo.SpikeA.Groups` console command, `Clear` removes groups. Rebuilt by you (new `UCLASS`), no compile errors.
 
